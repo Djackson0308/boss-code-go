@@ -85,7 +85,8 @@ try{
     await test('controlled ON THE GO playback, fullscreen and dismissal',async()=>{
       const fixture='data:video/mp4;base64,'+await fs.readFile(path.join(root,'ci/media-fixture.mp4'),'base64');
       await screen('decision-makers-screen');
-      await js('openOnTheGoPlayer({title:"Controlled media fixture"},"https://example.invalid/go-fixture.mp4",document.querySelector(".on-the-go-card .dm-session-play"));const video=document.querySelector("#on-the-go-player video");video.src=arguments[0];video.muted=true;video.loop=true;return true',fixture);
+      await js('const analytics=window.trackAnalytics;window.trackAnalytics=()=>{};try{openOnTheGoPlayer({title:"Controlled media fixture"},"https://example.invalid/go-fixture.mp4",document.querySelector(".on-the-go-card .dm-session-play"));}finally{window.trackAnalytics=analytics;}const video=document.querySelector("#on-the-go-player video");video.src=arguments[0];video.muted=true;video.loop=true;return true',fixture);
+      await wait('return document.querySelector("#on-the-go-player video")?.readyState >= 2',12000);
       await click('#on-the-go-player [data-otg-fullscreen]');
       await wait('const v=document.querySelector("#on-the-go-player video");return !!document.fullscreenElement || !!v?.webkitDisplayingFullscreen',12000);
       await js('const v=document.querySelector("#on-the-go-player video");if(document.fullscreenElement)document.exitFullscreen();else if(v.webkitDisplayingFullscreen)v.webkitExitFullscreen();v.play().catch(()=>{});return true');

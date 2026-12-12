@@ -3,7 +3,7 @@
   "bundleId": "com.bosscodemedia.go",
   "version": "1.0.0",
   "buildNumber": 5,
-  "attempt": 7,
+  "attempt": 8,
   "reason": "Internal device acceptance using controlled native media tests; public review stays gated",
   "qaOnly": false,
   "validation": "internal-beta"
