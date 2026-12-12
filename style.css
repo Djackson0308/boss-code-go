@@ -5748,3 +5748,17 @@ body,
  #decision-makers-screen #decision-on-the-go .decision-card-body p { font-size:12px;line-height:1.4; }
 }
 #decision-makers-screen #decision-on-the-go .on-the-go-row { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+
+/* Keep the new cover marks centered within the existing card crop. */
+#decision-makers-screen .go-challenge-cover-art img{
+    display:block;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.daily-decision-badge img{
+    display:block;
+    width:62%;
+    height:auto;
+}

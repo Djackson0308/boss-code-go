@@ -110,23 +110,53 @@ try{
     if(await js('return !!document.querySelector("#clothing-cart-panel.show")'))throw Error('Cart back did not close cart');
     await capture('build5-clothing');return {privacyUpdated:true,...state,cartBackVerified:true,noPurchaseAttempted:true};
   });
-  await test('build5 YouTube playback',async()=>{
+  const probeYouTube = async selector => {
+    await js('const frame=document.querySelector('+JSON.stringify(selector)+'); window.__goPlayback={}; window.__goPlaybackListener && removeEventListener("message",window.__goPlaybackListener); window.__goPlaybackListener=event=>{if(event.source===frame.contentWindow&&event.origin==="https://djackson0308.github.io"&&event.data?.type==="go-player-state")window.__goPlayback=event.data;};addEventListener("message",window.__goPlaybackListener);frame.contentWindow.postMessage({type:"go-player-command",command:"state"},"https://djackson0308.github.io");return true');
+    await wait('return window.__goPlayback?.ready || !!window.__goPlayback?.error',30000);
+    await js('const f=document.querySelector('+JSON.stringify(selector)+');for(const command of ["mute","play"])f.contentWindow.postMessage({type:"go-player-command",command},"https://djackson0308.github.io");return true');
+    await delay(12000);
+    await js('document.querySelector('+JSON.stringify(selector)+').contentWindow.postMessage({type:"go-player-command",command:"state"},"https://djackson0308.github.io");return true');
+    await delay(800);
+    return await js('return window.__goPlayback');
+  };
+  for (const id of ['M7lc1UVf-VE','bHQqvYy5KYo']) {
+    await test('YouTube documented sample '+id,async()=>{
+      await screen('boss-code-tv-screen');
+      await js('const host=document.createElement("div");host.id="go-sample-host";const frame=document.createElement("iframe");frame.id="go-sample";frame.width=340;frame.height=220;frame.allow="autoplay; fullscreen";frame.allowFullscreen=true;frame.src='+JSON.stringify('https://djackson0308.github.io/boss-code-go/go-player.html?video='+id)+';const holder=document.createElement("div");holder.append(frame);host.append(holder);document.querySelector("#boss-code-tv-screen").prepend(host);return true');
+      try {
+        await delay(1800);
+        const playback=await probeYouTube('#go-sample');
+        if(!(playback.time>0)||playback.error||playback.state!==1)throw Error('Sample playback failed: '+JSON.stringify(playback));
+        return playback;
+      } finally {
+        await js('document.getElementById("go-sample-host")?.remove();return true');
+      }
+    });
+  }
+  await test('YouTube catalog playback or verified restriction fallback',async()=>{
     await screen('boss-code-tv-screen');await delay(2500);await click('.tv-thumbnail');
     await wait('return !!document.querySelector("#boss-code-tv-screen iframe")');
     const src=await js('const f=document.querySelector("#boss-code-tv-screen iframe");f.id="build5-youtube-player";return f.src');
     if(!src.startsWith('https://djackson0308.github.io/boss-code-go/go-player.html?video='))throw Error('HTTPS privacy-enhanced player missing: '+src);
-    await js('window.__goPlayback={};const frame=document.getElementById("build5-youtube-player");addEventListener("message",event=>{if(event.source===frame.contentWindow&&event.origin==="https://djackson0308.github.io"&&event.data?.type==="go-player-state")window.__goPlayback=event.data;});frame.contentWindow.postMessage({type:"go-player-command",command:"state"},"https://djackson0308.github.io");return true');
-    await wait('return window.__goPlayback?.ready',30000);
-    await js('const f=document.getElementById("build5-youtube-player");for(const command of ["mute","play"])f.contentWindow.postMessage({type:"go-player-command",command},"https://djackson0308.github.io");return true');
-    await delay(15000);
-    await js('document.getElementById("build5-youtube-player").contentWindow.postMessage({type:"go-player-command",command:"state"},"https://djackson0308.github.io");return true');await delay(1000);
-    const playback=await js('return window.__goPlayback');await capture('youtube-playback');
+    const playback=await probeYouTube('#build5-youtube-player');
+    await capture('youtube-playback');
+    if ([101,150].includes(playback.error)) {
+      await wait('const f=document.getElementById("build5-youtube-player");return f?.parentElement.parentElement.innerText.includes("blocked embedded playback")');
+      await click('#boss-code-tv-screen .go-native-youtube');
+      await delay(4000);
+      await capture('youtube-official-watch-fallback');
+      const closed=await asyncjs('const done=arguments[arguments.length-1];Capacitor.nativePromise("Browser","close",{}).then(()=>done(true)).catch(e=>done({error:e.message}));');
+      if(closed!==true)throw Error('Could not return from YouTube: '+JSON.stringify(closed));
+      await wait('return document.querySelector("#boss-code-tv-screen.active-screen iframe")?.id==="build5-youtube-player"');
+      return {src,playback,fallbackOpenedAndReturned:true,externalPageScreenshotRequiresReview:true};
+    }
     if(!(playback.time>0)||playback.error||playback.state!==1)throw Error('YouTube API playback verification failed: '+JSON.stringify(playback));
     await screen('home-screen');await delay(1500);
-    await js('document.getElementById("build5-youtube-player")?.contentWindow.postMessage({type:"go-player-command",command:"state"},"https://djackson0308.github.io");return true');await delay(500);
-    const afterNavigation=await js('return window.__goPlayback');
-    if(afterNavigation.state===1)throw Error('YouTube kept playing after leaving TV');
-    return {src,playback,afterNavigation,inspection:'Supported player API through origin-checked HTTPS player bridge',physicalFullscreenGesturePending:true};
+    await js('document.getElementById("build5-youtube-player")?.contentWindow.postMessage({type:"go-player-command",command:"state"},"https://djackson0308.github.io");return true');
+    await delay(500);
+    const after=await js('return {frame:!!document.getElementById("build5-youtube-player"),state:window.__goPlayback?.state}');
+    if(after.frame&&after.state===1)throw Error('YouTube kept playing after leaving TV');
+    return {src,playback,after,physicalFullscreenGesturePending:true};
   });
 
   await command('DELETE','');session=null;sim('shutdown',udid);udid=null;await save();

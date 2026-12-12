@@ -23,9 +23,9 @@
     },
     {
       "path": "app.js",
-      "gitSha": "9e0e4cb10a7759ed3ab010fb7cfcbda5c08319c5",
+      "gitSha": "b2fbac0d357c4a3d533734c1f7679d99ffeb0778",
       "normalization": "none",
-      "normalizedSha256": "1c37418e8c394fe0cc9a521e8489523791409075c004aaa84e21215eee48ca2d"
+      "normalizedSha256": "2395f03fe774da4651234de7e24ccdac8413e4dee76d3cb305df10c547dbe6e1"
     },
     {
       "path": "boss-video-player.js",
@@ -296,15 +296,15 @@
     },
     {
       "path": "index.html",
-      "gitSha": "3cf96af7a54b69df4803859dfe2ee74f63e5e1e3",
+      "gitSha": "1ef74c48e5c14399d465fbe2f651fb6ae4e3c81f",
       "normalization": "none",
-      "normalizedSha256": "6de668e5c06fe8478096e72f48531866a4683f91e6e51028f6eeb739bd78796f"
+      "normalizedSha256": "f76bf66424eefcaef05c5f68e187234d016812e40fbeaebca1af858e9d7eeadb"
     },
     {
       "path": "style.css",
-      "gitSha": "bb7e499b72768c95ecabd2a0a6a2708c514821f3",
+      "gitSha": "4e8cb5c7c77293cdfaa4ed9e6ac87f0510faa0a3",
       "normalization": "none",
-      "normalizedSha256": "7b5d422073ee7d67adfbea825510315b4dbd5be37a7a2931b78f336b4362772b"
+      "normalizedSha256": "75b934f93d743a55aa9ef15d33f585a2d8c959918bb06a240bde3a451321d637"
     },
     {
       "path": "quick-thumbnails.js",
@@ -327,6 +327,36 @@
       "path": "images/quick-decisions/705a0680-ca26-48bf-8534-65a8372378a9.jpg",
       "normalization": "none",
       "gitSha": "273ea758ce9ce445a1fc81ae7253def7b85edc81"
+    },
+    {
+      "path": "images/challenges/confidence.svg",
+      "normalization": "lf",
+      "gitSha": "9f527aed4c4b3596d94a99a4b4a5915cb6a499b3",
+      "normalizedSha256": "1f41bb498ecfbe4eb3227f04dd44f38a53fecf68a0c2e5e3c7b74399d001c83b"
+    },
+    {
+      "path": "images/challenges/decision-maker.svg",
+      "normalization": "lf",
+      "gitSha": "d9e688e4e76bc2dbb00a35a6b74900477cfb7813",
+      "normalizedSha256": "5148567a5b42d094efcd00dc5e89502dd902915e738dc93322d6a235ae06775d"
+    },
+    {
+      "path": "images/challenges/faith-prayer.svg",
+      "normalization": "lf",
+      "gitSha": "55251880665425392d7a69584e68043db52477ed",
+      "normalizedSha256": "64d4242e77471f9ef0bd0bfd49bcc0f37514f55b0110d2ffdafd459ebf3080a8"
+    },
+    {
+      "path": "images/challenges/mindset.svg",
+      "normalization": "lf",
+      "gitSha": "87e6c26ff0455eea80855a5285c569c94a2c5792",
+      "normalizedSha256": "ceedf3e2ff839890b97e40c74a6c162ae75f8691f3c196c70f282a9fcbcb1010"
+    },
+    {
+      "path": "images/decision-king.svg",
+      "normalization": "lf",
+      "gitSha": "3df6b4959538f2493c33e9aeb0c702f7f53375dc",
+      "normalizedSha256": "d97ba088b2e86a663f163f4e0c61faf86f4eb55dd03e79eec289a258cb4a3c70"
     }
   ],
   "vendor": [

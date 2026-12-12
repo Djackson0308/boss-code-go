@@ -3,7 +3,7 @@
   "bundleId": "com.bosscodemedia.go",
   "version": "1.0.0",
   "buildNumber": 5,
-  "attempt": 4,
-  "reason": "Qualify merged GO revisions and YouTube fallback before any TestFlight upload",
+  "attempt": 5,
+  "reason": "Verify recovered December art and exercise independent YouTube samples and catalog fallback",
   "qaOnly": true
 }
