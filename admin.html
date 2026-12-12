@@ -3973,6 +3973,8 @@ class="status"
 <button id="homeFeatureCancel" class="btn outline" hidden>CANCEL EDIT</button>
 </div>
 
+<button id="previewHomeFeature" type="button" class="btn gray">PREVIEW CHANGES</button>
+<div id="homeFeatureDraftPreview" aria-live="polite"></div>
 <div id="homeFeatureMsg" class="message"></div>
 <div id="homeFeatureList" class="list"></div>
 
@@ -4729,7 +4731,32 @@ $("login")
 /* LOAD EVERYTHING */
 /* ===================================================== */
 
+let homeFeatureLoadError = "HOME FEATURES HAVE NOT LOADED.";
+
+async function loadHomeFeatures(){
+  try{
+    const result = await api("/home-features?all=1");
+    const rows = result.data ?? result;
+    if(!Array.isArray(rows)) throw Error("Unexpected home feature response");
+    homeFeatures = rows;
+    homeFeatureLoadError = "";
+  }catch(error){
+    homeFeatures = [];
+    homeFeatureLoadError = "CANNOT LOAD HOME FEATURES. " + error.message;
+  }
+  renderHomeFeatures();
+}
+
 async function loadAll(){
+  const homeFeatureRequest = loadHomeFeatures();
+  try{
+    await loadOtherAdminContent();
+  }finally{
+    await homeFeatureRequest;
+  }
+}
+
+async function loadOtherAdminContent(){
 
 try{
 
@@ -4773,33 +4800,6 @@ dmResources = results[13].data || [];
 contacts = results[14].data || [];
 promoAds = results[15].data || [];
 analyticsData = results[16].data || null;
-
-/*
-  HOME FEATURES are loaded separately so this Admin remains usable
-  while the Worker/backend endpoint is being added.
-*/
-try{
-
-const homeFeatureResult =
-await api(
-"/home-features?all=1"
-);
-
-homeFeatures =
-homeFeatureResult.data ||
-homeFeatureResult ||
-[];
-
-if(!Array.isArray(homeFeatures)){
-homeFeatures = [];
-}
-
-}
-catch(error){
-
-homeFeatures = [];
-
-}
 
 renderAll();
 await loadPageMediaAdmin();
@@ -9914,6 +9914,13 @@ $("homeFeatureCount")
 publishedCount > 0
 );
 
+$("homeFeatureSave").disabled = Boolean(homeFeatureLoadError);
+if(homeFeatureLoadError){
+  $("homeFeatureCount").textContent = "UNAVAILABLE";
+  list.textContent = homeFeatureLoadError;
+  return;
+}
+
 if(!homeFeatures.length){
 
 list.innerHTML =
@@ -10140,6 +10147,7 @@ $("homeFeatureMsg").textContent =
 
 
 async function saveHomeFeature(){
+if(homeFeatureLoadError) return;
 
 const slot =
 numberValue(
@@ -12025,6 +12033,27 @@ updateHomeFeatureMediaFields();
 }
 });
 updateHomeFeatureMediaFields();
+
+$("previewHomeFeature").addEventListener("click", ()=>{
+  const media = $("homeFeatureMediaUrl").value.trim();
+  const poster = $("homeFeaturePosterUrl").value.trim();
+  const isWebUrl = value => /^https?:\/\//i.test(value);
+  const item = {
+    media_url: isWebUrl(media) ? media : "",
+    poster_url: isWebUrl(poster) ? poster : "",
+    media_type: $("homeFeatureMediaType").value
+  };
+  const destination = $("homeFeatureDestination");
+  $("homeFeatureDraftPreview").innerHTML = `
+    ${homeFeaturePreview(item)}
+    <p>${esc($("homeFeatureKicker").value)}</p>
+    <h3>${esc($("homeFeatureTitle").value)}</h3>
+    <p>${esc($("homeFeatureText").value)}</p>
+    <p>BUTTON: ${esc($("homeFeatureCta").value)}</p>
+    <p>DESTINATION: ${esc(destination.value === "custom" ?
+      $("homeFeatureDestinationUrl").value : destination.selectedOptions[0]?.textContent || "")}</p>
+  `;
+});
 
 $("homeFeatureSave")
 .addEventListener(
