@@ -88,24 +88,58 @@ if (Capacitor.isNativePlatform()) {
       if (url && /^https?:/i.test(String(url))) { Browser.open({ url: new URL(url, location.href).href }); return null; }
       return open(url, ...rest);
     };
-    // Retain the existing embed. Provide a provider-hosted escape route for native
-    // WebViews where YouTube may reject the custom-scheme referrer (error 153).
+    const playerOrigin = 'https://djackson0308.github.io';
     const players = new Map();
     const inspectPlayers = () => {
-      for (const [frame, button] of players) if (!frame.isConnected) { button.remove(); players.delete(frame); }
+      for (const [frame, player] of players) {
+        if (frame.isConnected && frame.src === player.src) continue;
+        player.button.remove();
+        player.status.remove();
+        players.delete(frame);
+      }
       for (const frame of document.querySelectorAll('iframe')) {
-        if (players.has(frame)) continue;
-        let url; try { url = new URL(frame.src); } catch { continue; }
-        const hostedPlayer = url.origin === 'https://djackson0308.github.io' && url.pathname === '/boss-code-go/go-player.html';
-        if (!hostedPlayer && !['www.youtube.com', 'www.youtube-nocookie.com'].includes(url.hostname)) continue;
-        const id = hostedPlayer ? url.searchParams.get('video') : url.pathname.match(/^\/embed\/([\w-]{11})/)?.[1]; if (!/^[\w-]{11}$/.test(id || '')) continue;
-        frame.referrerPolicy = 'strict-origin-when-cross-origin';
-        const button = document.createElement('button'); button.className = 'go-native-youtube'; button.type = 'button';
-        button.textContent = 'Open on YouTube'; button.onclick = () => Browser.open({ url: `https://www.youtube.com/watch?v=${id}` });
-        frame.parentElement.insertAdjacentElement('afterend', button); players.set(frame, button);
+        if (players.has(frame) || !frame.src) continue;
+        const url = new URL(frame.src, location.href);
+        const hosted = url.origin === playerOrigin && url.pathname === '/boss-code-go/go-player.html';
+        const direct = ['https://www.youtube.com', 'https://www.youtube-nocookie.com'].includes(url.origin);
+        const id = hosted ? url.searchParams.get('video') : direct && url.pathname.match(/^\/embed\/([\w-]{11})$/)?.[1];
+        if (!/^[\w-]{11}$/.test(id || '')) continue;
+        const button = document.createElement('button');
+        const status = document.createElement('p');
+        status.setAttribute('role', 'status');
+        status.hidden = true;
+        button.className = 'go-native-youtube';
+        button.type = 'button';
+        button.textContent = 'Open on YouTube';
+        button.onclick = async () => {
+          if (hosted) frame.contentWindow?.postMessage({ type: 'go-player-command', command: 'pause' }, playerOrigin);
+          try {
+            await Browser.open({ url: 'https://www.youtube.com/watch?v=' + id });
+          } catch {
+            status.hidden = false;
+            status.textContent = 'Could not open YouTube. Check your connection and try again.';
+          }
+        };
+        frame.parentElement.after(status, button);
+        players.set(frame, { id, src: frame.src, button, status, hosted });
       }
     };
-    new MutationObserver(inspectPlayers).observe(document.body, { childList: true, subtree: true }); inspectPlayers();
+    window.addEventListener('message', event => {
+      if (event.origin !== playerOrigin || event.data?.type !== 'go-player-state') return;
+      for (const [frame, player] of players) {
+        if (!player.hosted || frame.contentWindow !== event.source || player.id !== event.data.video || frame.src !== player.src) continue;
+        const error = event.data.error;
+        player.status.hidden = !error;
+        player.status.textContent = !error ? '' : [101, 150].includes(error)
+          ? 'YouTube has blocked embedded playback for this video. Open it on YouTube.'
+          : 'The embedded player is unavailable. You can open the video on YouTube.';
+        break;
+      }
+    });
+    new MutationObserver(inspectPlayers).observe(document.body, {
+      childList: true, subtree: true, attributes: true, attributeFilter: ['src'],
+    });
+    inspectPlayers();
     await SystemBars.setStyle({ style: SystemBarsStyle.Dark }).catch(() => {});
     await SplashScreen.hide();
   };

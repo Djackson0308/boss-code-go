@@ -1,5 +1,5 @@
 {
-  "commit": "7c00febb6048b8f115b7c6a8bfad872e24850862",
+  "commit": "b81b2285d46efcdf993ed7c9f2b18042d89b8084",
   "files": [
     {
       "path": "Music/dez-tha-reason/artwork/Dez photo.jpg",
@@ -23,9 +23,9 @@
     },
     {
       "path": "app.js",
-      "gitSha": "5db3e410b439194b44998a0e38ca0db5b7ab90cb",
+      "gitSha": "9e0e4cb10a7759ed3ab010fb7cfcbda5c08319c5",
       "normalization": "none",
-      "normalizedSha256": "f350597c9c77536e47099db1a4576cce5037a645d664a306e432b598a1edeb5d"
+      "normalizedSha256": "1c37418e8c394fe0cc9a521e8489523791409075c004aaa84e21215eee48ca2d"
     },
     {
       "path": "boss-video-player.js",
@@ -296,15 +296,37 @@
     },
     {
       "path": "index.html",
-      "gitSha": "53e3fe9ff79e395a185ee9a125e1ff5c36fd8075",
+      "gitSha": "3cf96af7a54b69df4803859dfe2ee74f63e5e1e3",
       "normalization": "none",
-      "normalizedSha256": "c78c2c1f38ac30b92087f4f3aae697d3a03cf6141135e7cd61a88b1fce97ef78"
+      "normalizedSha256": "6de668e5c06fe8478096e72f48531866a4683f91e6e51028f6eeb739bd78796f"
     },
     {
       "path": "style.css",
-      "gitSha": "92abdda8c5947a0bda31b1b02ef45321690669ae",
+      "gitSha": "bb7e499b72768c95ecabd2a0a6a2708c514821f3",
       "normalization": "none",
-      "normalizedSha256": "01cbfdda40696a196bfc5521d8e5cdb6ebf3be03569e02cbf05d04369bbecc89"
+      "normalizedSha256": "7b5d422073ee7d67adfbea825510315b4dbd5be37a7a2931b78f336b4362772b"
+    },
+    {
+      "path": "quick-thumbnails.js",
+      "normalization": "lf",
+      "gitSha": "d05a0313a540504930a7a8f12528405de382971f",
+      "normalizedSha256": "4d8104236701c1ac1ac0e0cf4e0347a87bac1c8912993127a6c7e2d8c697ece4"
+    },
+    {
+      "path": "images/quick-decisions/video-preview.svg",
+      "normalization": "lf",
+      "gitSha": "f2dc71eb478f893aa5d3096e55c54c7c10c8fb71",
+      "normalizedSha256": "96f638ceacd0ba829b33148e69f55fc4a4b974d621337b953622cf074d7fa950"
+    },
+    {
+      "path": "images/quick-decisions/63df65a5-e1d8-48da-a431-045a4437f622.jpg",
+      "normalization": "none",
+      "gitSha": "082ffd85cbf69dd1e266765306b8db547ed2def8"
+    },
+    {
+      "path": "images/quick-decisions/705a0680-ca26-48bf-8534-65a8372378a9.jpg",
+      "normalization": "none",
+      "gitSha": "273ea758ce9ce445a1fc81ae7253def7b85edc81"
     }
   ],
   "vendor": [
