@@ -88,6 +88,18 @@ if (Capacitor.isNativePlatform()) {
       if (url && /^https?:/i.test(String(url))) { Browser.open({ url: new URL(url, location.href).href }); return null; }
       return open(url, ...rest);
     };
+    if (Capacitor.getPlatform() === 'ios') {
+      const featured = document.getElementById('go-list-feature-open');
+      if (featured) {
+        const radar = document.createElement('button');
+        radar.id = 'go-radar-open';
+        radar.type = 'button';
+        radar.textContent = 'OPEN GO RADAR';
+        radar.onclick = () => Browser.open({ url: 'https://bosscodemedia.com/go-list#radar' })
+          .catch(() => announce('Could not open GO Radar. Check your connection and try again.'));
+        featured.before(radar);
+      }
+    }
     const playerOrigin = 'https://djackson0308.github.io';
     const players = new Map();
     const inspectPlayers = () => {

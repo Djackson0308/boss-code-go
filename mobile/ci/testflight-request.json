@@ -3,7 +3,7 @@
   "bundleId": "com.bosscodemedia.go",
   "version": "1.0.0",
   "buildNumber": 5,
-  "attempt": 5,
-  "reason": "Verify recovered December art and exercise independent YouTube samples and catalog fallback",
+  "attempt": 6,
+  "reason": "Run full simulator suite, including GO Radar and YouTube controls",
   "qaOnly": true
 }
