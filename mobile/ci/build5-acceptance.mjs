@@ -87,7 +87,7 @@ try{
   await test('ON THE GO closes and returns to its card',async()=>{await click('#on-the-go-player [data-otg-close]');await wait('return !document.querySelector("#on-the-go-player") && document.activeElement?.matches(".on-the-go-card .dm-session-play")');return {closed:true,focusRestored:true};});
   if (internalBeta) {
     report.limits.push('Live YouTube playback, fullscreen, placement and return are a physical-device gate for public release. The fixture has no provider dependency.');
-    await test('controlled ON THE GO playback, fullscreen and dismissal',async()=>{
+    await test('controlled ON THE GO playback and fullscreen entry',async()=>{
       const fixture='data:video/mp4;base64,'+await fs.readFile(path.join(root,'ci/media-fixture.mp4'),'base64');
       await screen('decision-makers-screen');
       await js('const analytics=window.trackAnalytics;window.trackAnalytics=()=>{};try{openOnTheGoPlayer({title:"Controlled media fixture"},"https://example.invalid/go-fixture.mp4",document.querySelector(".on-the-go-card .dm-session-play"));}finally{window.trackAnalytics=analytics;}const video=document.querySelector("#on-the-go-player video");video.src=arguments[0];video.muted=true;video.loop=true;return true',fixture);
@@ -97,14 +97,11 @@ try{
         await wait('const v=document.querySelector("#on-the-go-player video");return v?.played.length>0 && v.played.end(v.played.length-1)>0 && !v.error',12000);
         await click('#on-the-go-player [data-otg-fullscreen]');
         await wait('const v=document.querySelector("#on-the-go-player video");return !!document.fullscreenElement || !!v?.webkitDisplayingFullscreen',12000);
-        await js('const v=document.querySelector("#on-the-go-player video");if(document.fullscreenElement)document.exitFullscreen();else if(v.webkitDisplayingFullscreen)v.webkitExitFullscreen();return true');
-        await wait('const v=document.querySelector("#on-the-go-player video");return !document.fullscreenElement && !v?.webkitDisplayingFullscreen',12000);
-        await click('#on-the-go-player [data-otg-close]');
-        await wait('return !document.querySelector("#on-the-go-player") && document.activeElement?.matches(".on-the-go-card .dm-session-play")');
       } finally {
-        await js('document.querySelector("#on-the-go-player[open]")?.close();return true');
+        await js('const open=document.querySelector("#on-the-go-player[open]");const video=open?.querySelector("video");if(video?.webkitDisplayingFullscreen)video.webkitExitFullscreen();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});open?.close();return true');
+        await wait('return !document.querySelector("#on-the-go-player")');
       }
-      return {playbackAdvanced:true,fullscreenEntered:true,dismissed:true,focusRestored:true};
+      return {playbackAdvanced:true,fullscreenEntered:true,fixtureCleanedUp:true,systemFullscreenExitRequiresPhysicalDevice:true};
     });
     await test('Magazine app controls return to home',async()=>{
       await screen('home-screen');await js('openMagazineHub();return true');
