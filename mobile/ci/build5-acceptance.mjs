@@ -87,11 +87,12 @@ try{
     await screen('home-screen');
     await click('#go-radar-open');
     await delay(3500);
-    await capture('go-radar-browser');
+    const screenshot=deviceLabel+'-go-radar-browser.png';
+    sim('io',udid,'screenshot','--type=png',path.join(out,'screenshots',screenshot));
     const closed=await asyncjs('const done=arguments[arguments.length-1];Capacitor.nativePromise("Browser","close",{}).then(()=>done(true)).catch(e=>done({error:e.message}));');
     if(closed!==true)throw Error('Could not return from GO Radar: '+JSON.stringify(closed));
     await wait('return document.querySelector("#home-screen.active-screen #go-radar-open") !== null');
-    return {returnedToHome:true,externalPageScreenshotRequiresReview:true};
+    return {screenshot,returnedToHome:true,externalPageScreenshotRequiresReview:true};
   });
   await test('guest authentication gate and invalid email error',async()=>{await screen('decision-makers-screen');await js('document.getElementById("go-account-button")?.click();return true');await wait('return document.getElementById("go-auth-overlay")?.classList.contains("open")');await click('#go-auth-send');await delay(1500);const status=await js('return document.getElementById("go-auth-status").textContent');await click('#go-auth-cancel');if(!status)throw Error('No validation/error message');return {guestGate:true,errorText:status};});
   await test('controlled network failure and recovery UI',async()=>{const result=await asyncjs('const done=arguments[arguments.length-1];const original=window.fetch;window.fetch=()=>Promise.reject(new Error("Controlled simulator network failure"));Promise.resolve(window.BossGoNative.refresh()).catch(()=>{}).finally(()=>{window.dispatchEvent(new Event("go-native-connection-failed"));setTimeout(()=>{const text=document.querySelector(".go-native-notice")?.textContent||"";window.fetch=original;done({notice:text,injection:"Runtime transport rejection only; app source unchanged"});},300);});');if(!result.notice)throw Error('No failure notice');await js('window.fetch=window.fetch;return true');await asyncjs('const done=arguments[arguments.length-1];BossGoNative.refresh().then(()=>done({recovered:true})).catch(e=>done({error:e.message}));');return result;});
@@ -126,7 +127,7 @@ try{
     await js('const f=document.querySelector('+JSON.stringify(selector)+');for(const command of ["mute","play"])f.contentWindow.postMessage({type:"go-player-command",command},"https://djackson0308.github.io");return true');
     await delay(12000);
     await js('document.querySelector('+JSON.stringify(selector)+').contentWindow.postMessage({type:"go-player-command",command:"state"},"https://djackson0308.github.io");return true');
-    await delay(800);
+    await wait('return !!window.__goPlayback?.error || window.__goPlayback?.time > 0',30000).catch(()=>{});
     return await js('return window.__goPlayback');
   };
   for (const id of ['M7lc1UVf-VE','bHQqvYy5KYo']) {
