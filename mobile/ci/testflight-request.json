@@ -3,7 +3,8 @@
   "bundleId": "com.bosscodemedia.go",
   "version": "1.0.0",
   "buildNumber": 5,
-  "attempt": 6,
-  "reason": "Run full simulator suite, including GO Radar and YouTube controls",
-  "qaOnly": true
+  "attempt": 7,
+  "reason": "Internal device acceptance using controlled native media tests; public review stays gated",
+  "qaOnly": false,
+  "validation": "internal-beta"
 }
