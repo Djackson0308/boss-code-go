@@ -31,6 +31,11 @@ async function click(selector){await js('document.querySelector(arguments[0])?.s
 async function settle(){await delay(1600);await js('window.scrollTo({top:0,behavior:"instant"}); return true;');await delay(500);}
 async function screen(id){await js('showScreen(document.getElementById(arguments[0]));return document.querySelector(".screen.active-screen")?.id;',id);await wait(`return document.getElementById(${JSON.stringify(id)})?.classList.contains('active-screen')`);await settle();}
 async function capture(name){
+ const dismiss=['#boss-demographics-overlay.open #boss-demo-skip','#daily-decision-modal.open #daily-decision-close','#boss-promo-ad-overlay[aria-hidden="false"] #boss-promo-ad-close'];
+ for(const selector of dismiss){
+  if(await js('return !!document.querySelector(arguments[0])',selector))await click(selector);
+ }
+ await wait('return !document.querySelector("dialog[open], #boss-demographics-overlay.open, #daily-decision-modal.open, #boss-promo-ad-overlay[aria-hidden=false]")',8000);
  await js('return Promise.all(Array.from(document.querySelectorAll(".screen.active-screen img")).map(i=>i.complete?Promise.resolve():new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,5000)}))).then(()=>true)');
  const file=`${deviceLabel}-${name}.png`;sim('io',udid,'screenshot','--type=png',path.join(out,'screenshots',file));
  const state=await js('return {screen:document.querySelector(".screen.active-screen")?.id,title:document.querySelector(".screen.active-screen h1,.screen.active-screen h2")?.textContent?.trim(),fixture:!!document.getElementById("ios-simulator-read-only-review"),width:innerWidth,height:innerHeight,dpr:devicePixelRatio}');
