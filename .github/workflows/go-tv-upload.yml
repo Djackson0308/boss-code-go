@@ -1,0 +1,36 @@
+name: GO TV standalone TestFlight upload
+on:
+  push:
+    branches: [tvos/go-tv-1-0-build5]
+permissions:
+  contents: read
+jobs:
+  distribute:
+    if: github.repository == 'Djackson0308/boss-code-go' && github.event.created && github.run_attempt == '1'
+    runs-on: macos-15
+    timeout-minutes: 10
+    environment: testflight-internal
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: tvOS
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Use verified Xcode 26 and signing tools
+        run: |
+          set -eo pipefail
+          dev=$(ls -d /Applications/Xcode_26*.app | grep -E '/Xcode_26(\.[0-9]+)*\.app$' | sort -V | tail -1)
+          test -n "$dev"
+          echo "DEVELOPER_DIR=$dev/Contents/Developer" >> "$GITHUB_ENV"
+          python -m pip install -q --disable-pip-version-check codemagic-cli-tools==0.70.1
+      - name: Sign and upload GO TV only
+        working-directory: tvOS
+        env:
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          CERTIFICATE_PRIVATE_KEY: ${{ secrets.APPLE_DISTRIBUTION_PRIVATE_KEY }}
+          APP_STORE_CONNECT_DISABLE_JWT_CACHE: 'true'
+        run: bash upload-tv.sh
