@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   distribute:
-    if: github.repository == 'Djackson0308/boss-code-go' && github.event.created && github.run_attempt == '1'
+    if: github.repository == 'Djackson0308/boss-code-go' && github.event.before == '08c6946208d8f29855f6201dee5eb610f3adc6a8' && github.actor == 'Djackson0308' && github.run_attempt == '1'
     runs-on: macos-15
     timeout-minutes: 10
     environment: testflight-internal
